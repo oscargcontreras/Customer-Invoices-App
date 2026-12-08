@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/CustomerInvoices-Backend.Api/CustomerInvoices-Backend.Api.csproj" Id="8a0b3acd-d625-4ebf-a2af-42d65e069251" />
+  <Project Path="src/CustomerInvoices-Backend.Application/CustomerInvoices-Backend.Application.csproj" Id="d3fb8e23-664e-4218-b91e-7ff6a386c3c7" />
+  <Project Path="src/CustomerInvoices-Backend.Domain/CustomerInvoices-Backend.Domain.csproj" Id="0bcc3ba3-a85a-4fca-b8d1-f644a60222a3" />
+  <Project Path="src/CustomerInvoices-Backend.Infrastructure/CustomerInvoices-Backend.Infrastructure.csproj" Id="9eedd472-e5a6-4cd4-a38c-948ba06355b9" />
+  <Project Path="tests/CustomerInvoices-Backend.Api.Tests/CustomerInvoices-Backend.Api.Tests.csproj" Id="e538ef14-42de-4060-bf02-09c9c348ce61" />
+</Solution>
