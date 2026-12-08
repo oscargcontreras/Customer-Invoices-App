@@ -3,7 +3,7 @@
     public class Customer
     {
         public Guid Id { get; private set; }
-        public string Name { get; private set; }
+        public string Name { get; private set; } = string.Empty;
         public DateTime CreatedAt { get; private set; }
         public DateTime UpdatedAt { get; private set; }
 
@@ -11,10 +11,7 @@
 
         public static Customer Crear(string name)
         {
-            DateTime createdAt = DateTime.Now;
-
-            // (string.IsNullOrWhiteSpace(name))
-            //throw new DomainException("El nombre es obligatorio.");
+            DateTime createdAt = DateTime.UtcNow;
 
             return new Customer { Id = Guid.NewGuid(), Name = name, CreatedAt = createdAt, UpdatedAt = createdAt };
         }

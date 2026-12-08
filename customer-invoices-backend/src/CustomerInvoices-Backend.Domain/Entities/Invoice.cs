@@ -3,7 +3,7 @@
     public class Invoice
     {
         public Guid Id { get; private set; }
-        public string Status { get; private set; }
+        public string Status { get; private set; } = string.Empty;
         public int TotalAmount { get; private set; }
         public Guid CustomerId { get; private set; }
         public DateTime CreatedAt { get; private set; }
@@ -13,12 +13,9 @@
 
         public static Invoice Crear(string status, int totalAmount, Guid customerId)
         {
-            DateTime createdAt = DateTime.Now;
+            DateTime createdAt = DateTime.UtcNow;
 
-            // (string.IsNullOrWhiteSpace(name))
-            //throw new DomainException("El nombre es obligatorio.");
-
-            return new Invoice { Id = Guid.NewGuid(), Status = status, TotalAmount = totalAmount, CreatedAt = createdAt, UpdatedAt = createdAt };
+            return new Invoice { Id = Guid.NewGuid(), Status = status, TotalAmount = totalAmount, CustomerId = customerId, CreatedAt = createdAt, UpdatedAt = createdAt };
         }
     }
 }
