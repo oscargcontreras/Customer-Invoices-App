@@ -43,9 +43,15 @@ namespace CustomerInvoices_Backend.Infrastructure.Persistence.Repositores
                 conditions.Add(builder.Eq(i => i.CustomerId, filters.CustomerId.Value));
             }
 
-            if (!string.IsNullOrWhiteSpace(filters.Status))
+            var statuses = filters.Statuses?
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select(s => s.Trim().ToLowerInvariant())
+                .Distinct()
+                .ToList();
+
+            if (statuses is { Count: > 0 })
             {
-                conditions.Add(builder.Eq(i => i.Status, filters.Status.Trim().ToLowerInvariant()));
+                conditions.Add(builder.In(i => i.Status, statuses));
             }
 
             return conditions.Count == 0
