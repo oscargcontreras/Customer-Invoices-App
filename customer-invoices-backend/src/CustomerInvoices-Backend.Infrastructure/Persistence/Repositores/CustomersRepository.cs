@@ -1,0 +1,33 @@
+﻿using CustomerInvoices_Backend.Domain.Entities;
+using CustomerInvoices_Backend.Domain.Repositories;
+using MongoDB.Driver;
+
+namespace CustomerInvoices_Backend.Infrastructure.Persistence.Repositores
+{
+    public class CustomersRepository(MongoDbContext context) : ICustomersRepository
+    {
+        private readonly IMongoCollection<Customer> _customers = context.Customers;
+
+        public Task AddAsync(Customer customer, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(customer);
+
+            return _customers.InsertOneAsync(customer, cancellationToken: ct);
+        }
+
+        public async Task<List<Customer>> GetAll(CancellationToken ct = default)
+        {
+            return await _customers
+                .Find(FilterDefinition<Customer>.Empty)
+                .SortByDescending(c => c.CreatedAt)
+                .ToListAsync(ct);
+        }
+
+        public async Task<Customer?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        {
+            return await _customers
+                .Find(i => i.Id == id)
+                .FirstOrDefaultAsync(ct);
+        }
+    }
+}
