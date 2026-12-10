@@ -33,6 +33,17 @@ namespace CustomerInvoices_Backend.Infrastructure.Persistence.Repositores
                 .FirstOrDefaultAsync(ct);
         }
 
+        public async Task<Invoice?> UpdateAsync(Invoice invoice, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(invoice);
+
+            return await _invoices.FindOneAndReplaceAsync<Invoice>(
+                i => i.Id == invoice.Id,
+                invoice,
+                new FindOneAndReplaceOptions<Invoice> { ReturnDocument = ReturnDocument.After },
+                ct);
+        }
+
         private static FilterDefinition<Invoice> BuildFilter(InvoiceFilters filters)
         {
             var builder = Builders<Invoice>.Filter;

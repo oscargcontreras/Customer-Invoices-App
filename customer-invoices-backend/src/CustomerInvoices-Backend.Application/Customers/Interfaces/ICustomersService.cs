@@ -6,6 +6,6 @@ namespace CustomerInvoices_Backend.Application.Customers.Interfaces
     {
         Task<Customer?> GetByIdAsync(Guid id, CancellationToken ct = default);
         Task<List<Customer>> GetAllAsync(CancellationToken ct = default);
-        Task<Customer> CreateAsync(string name, CancellationToken ct = default);
+        Task<Customer> CreateAsync(string name, string email, CancellationToken ct = default);
     }
 }

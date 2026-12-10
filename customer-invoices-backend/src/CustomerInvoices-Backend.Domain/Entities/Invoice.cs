@@ -11,11 +11,25 @@
 
         private Invoice() { }
 
-        public static Invoice Crear(string status, int totalAmount, Guid customerId)
+        public static Invoice Create(string status, int totalAmount, Guid customerId)
         {
             DateTime createdAt = DateTime.UtcNow;
 
             return new Invoice { Id = Guid.NewGuid(), Status = status, TotalAmount = totalAmount, CustomerId = customerId, CreatedAt = createdAt, UpdatedAt = createdAt };
+        }
+
+        public void Update(string status, int totalAmount, Guid customerId)
+        {
+            Status = status;
+            TotalAmount = totalAmount;
+            CustomerId = customerId;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void UpdateStatus(string status)
+        {
+            Status = status;
+            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

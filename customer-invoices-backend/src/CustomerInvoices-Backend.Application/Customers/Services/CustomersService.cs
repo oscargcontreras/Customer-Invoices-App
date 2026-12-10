@@ -6,19 +6,19 @@ namespace CustomerInvoices_Backend.Application.Customers.Services
 {
     public class CustomersService(ICustomersRepository customersRepository) : ICustomersService
     {
-        public Task<Customer?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        public async Task<Customer?> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            return customersRepository.GetByIdAsync(id, ct);
+            return await customersRepository.GetByIdAsync(id, ct);
         }
 
-        public Task<List<Customer>> GetAllAsync(CancellationToken ct = default)
+        public async Task<List<Customer>> GetAllAsync(CancellationToken ct = default)
         {
-            return customersRepository.GetAll(ct);
+            return await customersRepository.GetAll(ct);
         }
 
-        public async Task<Customer> CreateAsync(string name, CancellationToken ct = default)
+        public async Task<Customer> CreateAsync(string name, string email, CancellationToken ct = default)
         {
-            var customer = Customer.Crear(name);
+            var customer = Customer.Crear(name, email);
 
             await customersRepository.AddAsync(customer, ct);
 

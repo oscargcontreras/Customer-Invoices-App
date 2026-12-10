@@ -1,5 +1,6 @@
 using CustomerInvoices_Backend.Api.Requests;
 using CustomerInvoices_Backend.Application.Invoices.Interfaces;
+using CustomerInvoices_Backend.Application.Invoices.Exceptions;
 using CustomerInvoices_Backend.Domain.Entities;
 using CustomerInvoices_Backend.Domain.Repositories.Filters;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +31,21 @@ namespace CustomerInvoices_Backend.Api.Controllers
             var invoice = await invoicesService.CreateAsync(request.CustomerId, request.TotalAmount, request.Status, ct);
 
             return CreatedAtAction(nameof(GetById), new { id = invoice.Id }, invoice);
+        }
+
+        [HttpPost("customers/{customerId:guid}/process")]
+        public async Task<ActionResult> ProcessByCustomer(Guid customerId, CancellationToken ct)
+        {
+            try
+            {
+                var processed = await invoicesService.InvoiceProcessingByCustomer(customerId, ct);
+
+                return processed is null ? NotFound() : Ok(new { processed });
+            }
+            catch (CustomerWithoutEmailException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status409Conflict);
+            }
         }
     }
 }

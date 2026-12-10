@@ -17,6 +17,7 @@ namespace CustomerInvoices_Backend.Infrastructure.Persistence.Mappings
                 map.SetIgnoreExtraElements(true);
                 map.MapIdMember(c => c.Id);
                 map.MapMember(c => c.Name).SetElementName("name").SetIsRequired(true);
+                map.MapMember(c => c.Email).SetElementName("email");
                 map.MapMember(c => c.CreatedAt).SetElementName("createdAt");
                 map.MapMember(c => c.UpdatedAt).SetElementName("updatedAt");
             });

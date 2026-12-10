@@ -26,7 +26,7 @@ namespace CustomerInvoices_Backend.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Customer>> Create(CreateCustomerRequest request, CancellationToken ct)
         {
-            var customer = await customersService.CreateAsync(request.Name, ct);
+            var customer = await customersService.CreateAsync(request.Name, request.Email, ct);
 
             return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customer);
         }

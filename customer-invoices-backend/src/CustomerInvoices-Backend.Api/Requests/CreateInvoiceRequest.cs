@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CustomerInvoices_Backend.Api.Requests
 {
-    public sealed class CreateInvoiceRequest
+    public record CreateInvoiceRequest
     {
         [Required]
         public Guid CustomerId { get; init; }
