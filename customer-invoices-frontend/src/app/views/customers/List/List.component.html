@@ -5,7 +5,11 @@
   </button>
   <span>Selected {{ setOfCheckedId().size }} items</span>
 </div>
-<nz-table #rowSelectionTable nzShowPagination nzShowSizeChanger [nzData]="listOfData()"
+@if (errorMessage()) {
+  <nz-alert nzType="error" [nzMessage]="errorMessage()" nzShowIcon />
+  <button nz-button (click)="loadCustomers()">Reintentar</button>
+}
+<nz-table #rowSelectionTable nzShowPagination nzShowSizeChanger [nzData]="listOfData()" [nzLoading]="loadingCustomers()"
   (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
   <thead>
     <tr>

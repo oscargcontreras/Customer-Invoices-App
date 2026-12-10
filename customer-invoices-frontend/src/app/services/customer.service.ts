@@ -10,6 +10,10 @@ import { ApiCustomers } from '../apis/api.customers';
 export class CustomerService {
     constructor(private apiCustomer: ApiCustomers) {}
 
+    getCustomers(): Observable<Customer[]> {
+        return this.apiCustomer.getList().pipe(map((data) => data.map(setDataCustomer)));
+    }
+
     getCustomer(id: string): Observable<Customer> {
         return this.apiCustomer.get(id).pipe(map((data) => setDataCustomer(data)));
     }

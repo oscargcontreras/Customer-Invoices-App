@@ -14,7 +14,7 @@ export class Api {
 
     protected createOptions() {
         let headers = new HttpHeaders({ responseType: 'json' });
-        headers = headers.append('Authorization', `Bearer ${this.getToken()}`);
+        //headers = headers.append('Authorization', `Bearer ${this.getToken()}`);
         const httpOptions = {
             headers
         };
@@ -22,6 +22,6 @@ export class Api {
     }
 
     private getToken() {
-        //
+        // no voy a implementar auth 
     }
 }

@@ -5,5 +5,5 @@ import {
 
 export const environment = {
     production: true,
-    baseUrl: `https://${BACK_SERVER_API}/api`
+    baseUrl: `http://${BACK_SERVER_API}/api`
 };
