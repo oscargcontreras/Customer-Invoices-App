@@ -13,6 +13,10 @@ export class ApiInvoices extends Api {
         const header = this.createOptions();
         return this.http.get<IPageResult<IInvoice>>(`${this.urlBase}/invoices?${pageQuery}${filters}`, header);
     }
+    getListByCustomer(customer: string): Observable<IInvoice[]> {
+        const header = this.createOptions();
+        return this.http.get<IInvoice[]>(`${this.urlBase}/invoices?customerId=${customer}`, header);
+    }
     get(id: string): Observable<IInvoice> {
         const header = this.createOptions();
         return this.http.get<IInvoice>(`${this.urlBase}/invoices/${id}`, header);

@@ -1,1 +1,29 @@
-<p>Hola desde el listado de invoices</p>
+<h1 class="text-center text-3xl md:text-5xl font-bold tracking-tight text-gray-900">
+  Listado de facturas del cliente: {{customer()?.name}}
+</h1>
+@if (errorMessage()) {
+  <nz-alert nzType="error" [nzMessage]="errorMessage()" nzShowIcon />
+  <button nz-button (click)="loadInformation()">Reintentar</button>
+}
+<nz-table #invoicesTable [nzData]="listOfData()" [nzLoading]="loadingInvoices()">
+  <thead>
+    <tr>
+      <th>Factura</th>
+      <th>Estado</th>
+      <th>Total</th>
+      <th>Fecha Creacion</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (data of invoicesTable.data; track data.id) {
+      <tr>
+        <td>{{ data.id }}</td>
+        <td>
+          <nz-tag [nzColor]="statusLabels[data.status]?.color">{{ statusLabels[data.status]?.label ?? data.status }}</nz-tag>
+        </td>
+        <td>{{ data.totalAmount | number: '1.0-2' : 'es' }}</td>
+        <td>{{ data.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+      </tr>
+    }
+  </tbody>
+</nz-table>

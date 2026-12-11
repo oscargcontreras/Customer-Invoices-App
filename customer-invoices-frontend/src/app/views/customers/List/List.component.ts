@@ -6,61 +6,35 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { Customer } from '../../../models/customer.model';
 import { CustomerService } from '../../../services/customer.service';
+import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-list-customers',
-  imports: [NzTableModule, NzButtonModule, NzAlertModule, DatePipe],
+  imports: [NzTableModule, NzButtonModule, NzAlertModule, DatePipe, NzPopconfirmModule, NzIconModule],
   templateUrl: './List.component.html',
 })
 export class ListCustomers implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private readonly customerService = inject(CustomerService);
   readonly loadingCustomers = signal(false);
   readonly errorMessage = signal('');
-  readonly checked = signal(false);
   readonly loading = signal(false);
-  readonly indeterminate = signal(false);
-  readonly listOfData = signal<readonly Customer[]>([]);
-  readonly listOfCurrentPageData = signal<readonly Customer[]>([]);
-  readonly setOfCheckedId = signal(new Set<string>());
+  readonly listOfData = signal<Customer[]>([]);
+  readonly listOfCurrentPageData = signal<Customer[]>([]);
 
-  updateCheckedSet(id: string, checked: boolean): void {
-    this.setOfCheckedId.update(setOfCheckedId => {
-      const next = new Set(setOfCheckedId);
-      if (checked) {
-        next.add(id);
-      } else {
-        next.delete(id);
-      }
-      return next;
-    });
-  }
-
-  onCurrentPageDataChange(listOfCurrentPageData: readonly Customer[]): void {
+  onCurrentPageDataChange(listOfCurrentPageData: Customer[]): void {
     this.listOfCurrentPageData.set(listOfCurrentPageData);
-    this.refreshCheckedStatus();
   }
 
-  refreshCheckedStatus(): void {
-    const listOfEnabledData = this.listOfCurrentPageData().filter(({ disabled }) => !disabled);
-    const checked = listOfEnabledData.length > 0 && listOfEnabledData.every(({ id }) => this.setOfCheckedId().has(id));
-    this.checked.set(checked);
-    this.indeterminate.set(listOfEnabledData.some(({ id }) => this.setOfCheckedId().has(id)) && !checked);
-  }
-
-  onItemChecked(id: string, checked: boolean): void {
-    this.updateCheckedSet(id, checked);
-    this.refreshCheckedStatus();
-  }
-
-  onAllChecked(checked: boolean): void {
-    this.listOfCurrentPageData()
-      .filter(({ disabled }) => !disabled)
-      .forEach(({ id }) => this.updateCheckedSet(id, checked));
-    this.refreshCheckedStatus();
-  }
-
-  sendRequest(): void {
+  processCustomer(customerId: string): void {
     this.loading.set(true);
+  }
+
+  searchCustomer(customerId: string): void {
+    this.router.navigate([customerId], { relativeTo: this.route });
   }
 
   ngOnInit(): void {

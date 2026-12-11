@@ -1,32 +1,30 @@
-<div class="send-request">
-  <button nz-button nzType="primary" [disabled]="setOfCheckedId().size === 0" [nzLoading]="loading()"
-    (click)="sendRequest()">
-    Send Request
-  </button>
-  <span>Selected {{ setOfCheckedId().size }} items</span>
-</div>
+<h1 class="text-center text-3xl md:text-5xl font-bold tracking-tight text-gray-900">
+  Listado de clientes
+</h1>
 @if (errorMessage()) {
   <nz-alert nzType="error" [nzMessage]="errorMessage()" nzShowIcon />
   <button nz-button (click)="loadCustomers()">Reintentar</button>
 }
-<nz-table #rowSelectionTable nzShowPagination nzShowSizeChanger [nzData]="listOfData()" [nzLoading]="loadingCustomers()"
-  (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
-  <thead>
-    <tr>
-      <th [nzChecked]="checked()" [nzIndeterminate]="indeterminate()" nzLabel="Select all"
-        (nzCheckedChange)="onAllChecked($event)"></th>
-      <th>Name</th>
-      <th>Created</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (data of rowSelectionTable.data; track data.id) {
-    <tr>
-      <td [nzChecked]="setOfCheckedId().has(data.id)" [nzDisabled]="data.disabled" [nzLabel]="data.name"
-        (nzCheckedChange)="onItemChecked(data.id, $event)"></td>
-      <td>{{ data.name }}</td>
-      <td>{{ data.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
-    </tr>
-    }
-  </tbody>
+<nz-table #basicTable [nzData]="listOfData()">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Fecha Creacion</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (data of listOfData(); track data.id) {
+        <tr>
+          <td>{{ data.name }}</td>
+          <td>{{ data.email }}</td>
+          <td>{{ data.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+              <nz-icon nz-popconfirm nzPopconfirmTitle="Seguro que desea procesar el cliente?" (nzOnConfirm)="processCustomer(data.id)" nzType="send" nzTheme="outline" />
+              <nz-icon nzType="search" nzTheme="outline" (click)="searchCustomer(data.id)" />
+            </td>
+          </tr>
+        }
+      </tbody>
 </nz-table>

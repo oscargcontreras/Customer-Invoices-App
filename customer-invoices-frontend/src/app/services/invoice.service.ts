@@ -13,4 +13,8 @@ export class InvoiceService {
     getInvoice(id: string): Observable<Invoice> {
         return this.apiInvoice.get(id).pipe(map((data) => setDataInvoice(data)));
     }
+
+    getListByCustomer(customer: string): Observable<Invoice[]> {
+        return this.apiInvoice.getListByCustomer(customer).pipe(map((data) => data.map(setDataInvoice)));
+    }
 }
