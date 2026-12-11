@@ -4,6 +4,7 @@ using CustomerInvoices_Backend.Infrastructure.Email;
 using CustomerInvoices_Backend.Infrastructure.Persistence;
 using CustomerInvoices_Backend.Infrastructure.Persistence.Mappings;
 using CustomerInvoices_Backend.Infrastructure.Persistence.Repositores;
+using CustomerInvoices_Backend.Infrastructure.Persistence.Seeders;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -41,6 +42,7 @@ namespace CustomerInvoices_Backend.Infrastructure
 
             services.AddScoped<ICustomersRepository, CustomersRepository>();
             services.AddScoped<IInvoicesRepository, InvoicesRepository>();
+            services.AddScoped<DatabaseSeeder>();
 
             return services;
         }

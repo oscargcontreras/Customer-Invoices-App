@@ -1,5 +1,6 @@
 using CustomerInvoices_Backend.Application;
 using CustomerInvoices_Backend.Infrastructure;
+using CustomerInvoices_Backend.Infrastructure.Persistence.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,13 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .AllowAnyMethod()));
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("SeedDatabase"))
+{
+    using var scope = app.Services.CreateScope();
+    var created = await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>().SeedAsync();
+    app.Logger.LogInformation("Seeder: {Created} clientes creados.", created);
+}
 
 if (app.Environment.IsDevelopment())
 {
