@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+	<PackageReference Include="Quartz" Version="4.10.0" />
   </ItemGroup>
 
 </Project>

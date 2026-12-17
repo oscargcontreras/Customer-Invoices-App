@@ -8,6 +8,7 @@ namespace CustomerInvoices_Backend.Application.Invoices.Interfaces
         Task<Invoice?> GetByIdAsync(Guid id, CancellationToken ct = default);
         Task<List<Invoice>> GetAllAsync(InvoiceFilters filters, CancellationToken ct = default);
         Task<Invoice> CreateAsync(Guid customerId, int totalAmount, string status, CancellationToken ct = default);
+        Task<bool> StartProcessingByCustomer(Guid customerId, CancellationToken ct = default);
         Task<int?> InvoiceProcessingByCustomer(Guid customerId, CancellationToken ct = default);
     }
 }

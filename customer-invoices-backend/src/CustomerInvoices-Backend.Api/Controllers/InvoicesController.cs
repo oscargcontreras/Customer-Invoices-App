@@ -38,11 +38,11 @@ namespace CustomerInvoices_Backend.Api.Controllers
         {
             try
             {
-                var processed = await invoicesService.InvoiceProcessingByCustomer(customerId, ct);
+                var started = await invoicesService.StartProcessingByCustomer(customerId, ct);
 
-                return processed is null ? NotFound() : Ok(new { processed });
+                return started ? Accepted() : NotFound();
             }
-            catch (CustomerWithoutEmailException ex)
+            catch (Exception ex) when (ex is CustomerWithoutEmailException or InvoiceProcessingInProgressException)
             {
                 return Problem(detail: ex.Message, statusCode: StatusCodes.Status409Conflict);
             }

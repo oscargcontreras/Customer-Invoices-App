@@ -1,15 +1,17 @@
 ﻿using CustomerInvoices_Backend.Application.Abstractions.Email;
 using CustomerInvoices_Backend.Application.Invoices.Exceptions;
 using CustomerInvoices_Backend.Application.Invoices.Interfaces;
+using CustomerInvoices_Backend.Application.Tasks;
 using CustomerInvoices_Backend.Domain.Constants;
 using CustomerInvoices_Backend.Domain.Entities;
 using CustomerInvoices_Backend.Domain.Repositories;
 using CustomerInvoices_Backend.Domain.Repositories.Filters;
+using Quartz;
 using System.Net;
 
 namespace CustomerInvoices_Backend.Application.Invoices.Services
 {
-    public class InvoicesService(IInvoicesRepository invoicesRepository, ICustomersRepository customersRepository, IEmailService emailService) : IInvoicesService
+    public class InvoicesService(IInvoicesRepository invoicesRepository, ICustomersRepository customersRepository, IEmailService emailService, ISchedulerFactory schedulerFactory) : IInvoicesService
     {
         public async Task<Invoice?> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
@@ -30,18 +32,43 @@ namespace CustomerInvoices_Backend.Application.Invoices.Services
             return invoice;
         }
 
+        public async Task<bool> StartProcessingByCustomer(Guid customerId, CancellationToken ct = default)
+        {
+            var customer = await GetCustomerToProcess(customerId, ct);
+
+            if (customer is null)
+            {
+                return false;
+            }
+
+            var job = JobBuilder.Create<InvoiceProcessingByCustomerTask>()
+                .WithIdentity($"process-invoices-{customerId}")
+                .UsingJobData(InvoiceProcessingByCustomerTask.CustomerIdKey, customerId.ToString())
+                .Build();
+
+            var trigger = TriggerBuilder.Create().StartNow().Build();
+
+            var scheduler = await schedulerFactory.GetScheduler(ct);
+
+            try
+            {
+                await scheduler.ScheduleJob(job, trigger, cancellationToken: ct);
+            }
+            catch (ObjectAlreadyExistsException)
+            {
+                throw new InvoiceProcessingInProgressException("Las facturas del cliente ya se están procesando.");
+            }
+
+            return true;
+        }
+
         public async Task<int?> InvoiceProcessingByCustomer(Guid customerId, CancellationToken ct = default)
         {
-            var customer = await customersRepository.GetByIdAsync(customerId, ct);
+            var customer = await GetCustomerToProcess(customerId, ct);
 
             if (customer is null)
             {
                 return null;
-            }
-
-            if (string.IsNullOrWhiteSpace(customer.Email))
-            {
-                throw new CustomerWithoutEmailException("El cliente no tiene un correo registrado.");
             }
 
             InvoiceFilters filtersInvoices = new()
@@ -70,6 +97,18 @@ namespace CustomerInvoices_Backend.Application.Invoices.Services
             }
 
             return invoices.Count;
+        }
+
+        private async Task<Customer?> GetCustomerToProcess(Guid customerId, CancellationToken ct)
+        {
+            var customer = await customersRepository.GetByIdAsync(customerId, ct);
+
+            if (customer is not null && string.IsNullOrWhiteSpace(customer.Email))
+            {
+                throw new CustomerWithoutEmailException("El cliente no tiene un correo registrado.");
+            }
+
+            return customer;
         }
 
         private async Task SendEmailFirstReminder(Customer customer, Invoice invoice, CancellationToken ct)

@@ -1,3 +1,4 @@
+using CustomerInvoices_Backend.Api.Infraestructure;
 using CustomerInvoices_Backend.Application;
 using CustomerInvoices_Backend.Infrastructure;
 using CustomerInvoices_Backend.Infrastructure.Persistence.Seeders;
@@ -16,6 +17,9 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(allowedOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()));
+
+//Integrar la configuración del quartz
+builder.Services.AddQuartzConfiguration(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
