@@ -17,4 +17,8 @@ export class InvoiceService {
     getListByCustomer(customer: string): Observable<Invoice[]> {
         return this.apiInvoice.getListByCustomer(customer).pipe(map((data) => data.map(setDataInvoice)));
     }
+
+    processByCustomer(customer: string): Observable<void> {
+        return this.apiInvoice.processByCustomer(customer);
+    }
 }

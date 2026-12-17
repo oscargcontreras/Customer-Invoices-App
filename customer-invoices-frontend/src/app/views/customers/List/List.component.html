@@ -5,7 +5,7 @@
   <nz-alert nzType="error" [nzMessage]="errorMessage()" nzShowIcon />
   <button nz-button (click)="loadCustomers()">Reintentar</button>
 }
-<nz-table #basicTable [nzData]="listOfData()">
+<nz-table #basicTable [nzData]="listOfData()" [nzLoading]="loading()">
       <thead>
         <tr>
           <th>Nombre</th>

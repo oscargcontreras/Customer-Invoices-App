@@ -25,4 +25,8 @@ export class ApiInvoices extends Api {
         const header = this.createOptions();
         return this.http.post<string>(`${this.urlBase}/invoices`, payload, header);
     }
+    processByCustomer(customer: string): Observable<void> {
+        const header = this.createOptions();
+        return this.http.post<void>(`${this.urlBase}/invoices/customers/${customer}/process`, null, header);
+    }
 }
