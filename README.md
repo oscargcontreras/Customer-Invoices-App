@@ -78,6 +78,7 @@ URL base: `http://localhost:5186/api`
 | GET | `/customers` | Lista los clientes | 200 |
 | GET | `/customers/{id}` | Consulta un cliente | 200, 404 |
 | POST | `/customers` | Crea un cliente | 201, 400 |
+| PUT | `/customers/{id}` | Actualiza el nombre y el email de un cliente | 200, 400, 404 |
 | GET | `/invoices` | Lista las facturas, con filtros opcionales | 200, 400 |
 | GET | `/invoices/{id}` | Consulta una factura | 200, 404 |
 | POST | `/invoices` | Crea una factura | 201, 400 |
