@@ -65,7 +65,7 @@ export class CustomerForm {
           this.saved.emit(customer);
         },
         error: (err: HttpErrorResponse) =>
-          this.message.error(err.status === 404 ? 'El cliente ya no existe.' : 'No se pudo guardar el cliente.')
+          this.message.error(err.error?.detail ?? (err.status === 404 ? 'El cliente ya no existe.' : 'No se pudo guardar el cliente.'))
       });
   }
 }

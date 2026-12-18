@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -54,7 +55,7 @@ export class InvoiceForm {
           this.form.reset();
           this.saved.emit(invoice);
         },
-        error: () => this.message.error('No se pudo crear la factura.')
+        error: (err: HttpErrorResponse) => this.message.error(err.error?.detail ?? 'No se pudo crear la factura.')
       });
   }
 }
