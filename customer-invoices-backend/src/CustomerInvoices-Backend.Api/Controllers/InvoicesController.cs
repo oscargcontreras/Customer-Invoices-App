@@ -28,9 +28,20 @@ namespace CustomerInvoices_Backend.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Invoice>> Create(CreateInvoiceRequest request, CancellationToken ct)
         {
-            var invoice = await invoicesService.CreateAsync(request.CustomerId, request.TotalAmount, request.Status, ct);
+            try
+            {
+                var invoice = await invoicesService.CreateAsync(request.CustomerId, request.TotalAmount, request.Status, ct);
 
-            return CreatedAtAction(nameof(GetById), new { id = invoice.Id }, invoice);
+                return CreatedAtAction(nameof(GetById), new { id = invoice.Id }, invoice);
+            }
+            catch (InvalidInvoiceStatusException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (CustomerNotFoundException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+            }
         }
 
         [HttpPost("customers/{customerId:guid}/process")]

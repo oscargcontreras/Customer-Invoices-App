@@ -1,4 +1,5 @@
-﻿using CustomerInvoices_Backend.Application.Customers.Interfaces;
+﻿using CustomerInvoices_Backend.Application.Customers.Exceptions;
+using CustomerInvoices_Backend.Application.Customers.Interfaces;
 using CustomerInvoices_Backend.Domain.Entities;
 using CustomerInvoices_Backend.Domain.Repositories;
 
@@ -18,6 +19,8 @@ namespace CustomerInvoices_Backend.Application.Customers.Services
 
         public async Task<Customer> CreateAsync(string name, string email, CancellationToken ct = default)
         {
+            await EnsureEmailIsAvailable(email, null, ct);
+
             var customer = Customer.Crear(name, email);
 
             await customersRepository.AddAsync(customer, ct);
@@ -34,9 +37,19 @@ namespace CustomerInvoices_Backend.Application.Customers.Services
                 return null;
             }
 
+            await EnsureEmailIsAvailable(email, id, ct);
+
             customer.Update(name, email);
 
             return await customersRepository.UpdateAsync(customer, ct);
+        }
+
+        private async Task EnsureEmailIsAvailable(string email, Guid? excludeId, CancellationToken ct)
+        {
+            if (await customersRepository.EmailExistsAsync(email, excludeId, ct))
+            {
+                throw new CustomerEmailAlreadyExistsException("Ya existe un cliente con ese correo.");
+            }
         }
     }
 }

@@ -1,3 +1,4 @@
+using CustomerInvoices_Backend.Application.Customers.Exceptions;
 using CustomerInvoices_Backend.Application.Customers.Services;
 using CustomerInvoices_Backend.Domain.Entities;
 using CustomerInvoices_Backend.Domain.Repositories;
@@ -85,6 +86,16 @@ namespace CustomerInvoices_Backend.Api.Tests.Customers
         }
 
         [Fact]
+        public async Task CreateAsync_EmailYaExiste_LanzaExcepcionYNoGuarda()
+        {
+            _customersRepository.EmailExistsAsync("ana@example.com", null, Arg.Any<CancellationToken>()).Returns(true);
+
+            await Assert.ThrowsAsync<CustomerEmailAlreadyExistsException>(() => _service.CreateAsync("Ana Torres", "ana@example.com"));
+
+            await _customersRepository.DidNotReceive().AddAsync(Arg.Any<Customer>(), Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
         public async Task UpdateAsync_ClienteExiste_ActualizaYGuardaLosDatos()
         {
             var customer = Customer.Crear("Ana Torres", "ana@example.com");
@@ -97,6 +108,7 @@ namespace CustomerInvoices_Backend.Api.Tests.Customers
             Assert.Equal("Ana María Torres", customer.Name);
             Assert.Equal("ana.maria@example.com", customer.Email);
             Assert.True(customer.UpdatedAt >= customer.CreatedAt);
+            await _customersRepository.Received(1).EmailExistsAsync("ana.maria@example.com", customer.Id, Arg.Any<CancellationToken>());
             await _customersRepository.Received(1).UpdateAsync(customer, Arg.Any<CancellationToken>());
         }
 
@@ -108,6 +120,19 @@ namespace CustomerInvoices_Backend.Api.Tests.Customers
             var result = await _service.UpdateAsync(Guid.NewGuid(), "Ana Torres", "ana@example.com");
 
             Assert.Null(result);
+            await _customersRepository.DidNotReceive().UpdateAsync(Arg.Any<Customer>(), Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task UpdateAsync_EmailDeOtroCliente_LanzaExcepcionYNoGuarda()
+        {
+            var customer = Customer.Crear("Ana Torres", "ana@example.com");
+            _customersRepository.GetByIdAsync(customer.Id, Arg.Any<CancellationToken>()).Returns(customer);
+            _customersRepository.EmailExistsAsync("carlos@example.com", customer.Id, Arg.Any<CancellationToken>()).Returns(true);
+
+            await Assert.ThrowsAsync<CustomerEmailAlreadyExistsException>(() => _service.UpdateAsync(customer.Id, "Ana Torres", "carlos@example.com"));
+
+            Assert.Equal("ana@example.com", customer.Email);
             await _customersRepository.DidNotReceive().UpdateAsync(Arg.Any<Customer>(), Arg.Any<CancellationToken>());
         }
     }

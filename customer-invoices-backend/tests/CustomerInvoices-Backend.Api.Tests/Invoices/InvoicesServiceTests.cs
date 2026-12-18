@@ -75,7 +75,7 @@ namespace CustomerInvoices_Backend.Api.Tests.Invoices
         [Fact]
         public async Task CreateAsync_DatosValidos_DevuelveLaFacturaCreada()
         {
-            var customerId = Guid.NewGuid();
+            var customerId = SetupCustomer().Id;
             var before = DateTime.UtcNow;
 
             var result = await _service.CreateAsync(customerId, 50000, StatusInvoicesConstant.FirstReminder);
@@ -91,10 +91,31 @@ namespace CustomerInvoices_Backend.Api.Tests.Invoices
         [Fact]
         public async Task CreateAsync_DatosValidos_GuardaLaFacturaUnaSolaVez()
         {
-            var result = await _service.CreateAsync(Guid.NewGuid(), 50000, StatusInvoicesConstant.FirstReminder);
+            var result = await _service.CreateAsync(SetupCustomer().Id, 50000, StatusInvoicesConstant.FirstReminder);
 
             await _invoicesRepository.Received(1).AddAsync(Arg.Any<Invoice>(), Arg.Any<CancellationToken>());
             await _invoicesRepository.Received(1).AddAsync(result, Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task CreateAsync_ClienteNoExiste_LanzaExcepcionYNoGuarda()
+        {
+            await Assert.ThrowsAsync<CustomerNotFoundException>(() => _service.CreateAsync(Guid.NewGuid(), 50000, StatusInvoicesConstant.FirstReminder));
+
+            await _invoicesRepository.DidNotReceive().AddAsync(Arg.Any<Invoice>(), Arg.Any<CancellationToken>());
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("pagada")]
+        [InlineData("PrimerRecordatorio")]
+        public async Task CreateAsync_EstadoNoPermitido_LanzaExcepcionYNoGuarda(string status)
+        {
+            var customer = SetupCustomer();
+
+            await Assert.ThrowsAsync<InvalidInvoiceStatusException>(() => _service.CreateAsync(customer.Id, 50000, status));
+
+            await _invoicesRepository.DidNotReceive().AddAsync(Arg.Any<Invoice>(), Arg.Any<CancellationToken>());
         }
 
         [Fact]

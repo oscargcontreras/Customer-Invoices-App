@@ -30,6 +30,15 @@ namespace CustomerInvoices_Backend.Infrastructure.Persistence.Repositores
                 .FirstOrDefaultAsync(ct);
         }
 
+        public async Task<bool> EmailExistsAsync(string email, Guid? excludeId = null, CancellationToken ct = default)
+        {
+            var normalizedEmail = email.Trim().ToLower();
+
+            return await _customers
+                .Find(c => c.Email.ToLower() == normalizedEmail && c.Id != excludeId)
+                .AnyAsync(ct);
+        }
+
         public async Task<Customer?> UpdateAsync(Customer customer, CancellationToken ct = default)
         {
             ArgumentNullException.ThrowIfNull(customer);

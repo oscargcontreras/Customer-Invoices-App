@@ -25,6 +25,16 @@ namespace CustomerInvoices_Backend.Application.Invoices.Services
 
         public async Task<Invoice> CreateAsync(Guid customerId, int totalAmount, string status, CancellationToken ct = default)
         {
+            if (!StatusInvoicesConstant.All.Contains(status))
+            {
+                throw new InvalidInvoiceStatusException($"El estado debe ser uno de: {string.Join(", ", StatusInvoicesConstant.All)}.");
+            }
+
+            if (await customersRepository.GetByIdAsync(customerId, ct) is null)
+            {
+                throw new CustomerNotFoundException("El cliente no existe.");
+            }
+
             var invoice = Invoice.Create(status, totalAmount, customerId);
 
             await invoicesRepository.AddAsync(invoice, ct);
