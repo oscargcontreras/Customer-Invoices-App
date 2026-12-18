@@ -4,7 +4,9 @@ import { finalize, forkJoin } from 'rxjs';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzTagModule } from 'ng-zorro-antd/tag';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzModalModule } from 'ng-zorro-antd/modal';
+import { InvoiceForm } from '../Form/Form.component';
 import { InvoiceService } from '../../../services/invoice.service';
 import { Invoice } from '../../../models/invoice.model';
 import { CustomerService } from '../../../services/customer.service';
@@ -12,7 +14,7 @@ import { Customer } from '../../../models/customer.model';
 
 @Component({
   selector: 'app-list-invoices',
-  imports: [NzTableModule, NzButtonModule, NzAlertModule, NzTagModule, DatePipe, DecimalPipe],
+  imports: [NzTableModule, NzButtonModule, NzAlertModule, NzIconModule, NzModalModule, InvoiceForm, DatePipe, DecimalPipe],
   templateUrl: './List.component.html',
 })
 export class ListInvoices implements OnInit {
@@ -26,13 +28,22 @@ export class ListInvoices implements OnInit {
   readonly listOfData = signal<Invoice[]>([]);
   readonly listOfCurrentPageData = signal<Invoice[]>([]);
 
-  readonly statusLabels: Record<string, { label: string; color: string }> = {
-    primerrecordatorio: { label: 'Primer recordatorio', color: 'blue' },
-    segundorecordatorio: { label: 'Segundo recordatorio', color: 'orange' },
-    desactivado: { label: 'Desactivado', color: 'red' }
-  };
+  readonly invoiceFormVisible = signal(false);
 
   ngOnInit(): void {
+    this.loadInformation();
+  }
+
+  openInvoiceForm(): void {
+    this.invoiceFormVisible.set(true);
+  }
+
+  closeInvoiceForm(): void {
+    this.invoiceFormVisible.set(false);
+  }
+
+  onInvoiceSaved(): void {
+    this.closeInvoiceForm();
     this.loadInformation();
   }
 
@@ -48,4 +59,4 @@ export class ListInvoices implements OnInit {
       error: () => this.errorMessage.set('No se pudieron cargar las facturas.')
     });
   }
-}
+}

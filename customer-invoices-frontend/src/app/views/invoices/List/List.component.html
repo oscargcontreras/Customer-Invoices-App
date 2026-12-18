@@ -1,6 +1,12 @@
 <h1 class="text-center text-3xl md:text-5xl font-bold tracking-tight text-gray-900">
   Listado de facturas del cliente: {{customer()?.name}}
 </h1>
+<div class="flex justify-end m-4">
+  <button nz-button nzType="primary" [disabled]="!customer()" (click)="openInvoiceForm()">
+    <nz-icon nzType="plus" />
+    Nueva factura
+  </button>
+</div>
 @if (errorMessage()) {
   <nz-alert nzType="error" [nzMessage]="errorMessage()" nzShowIcon />
   <button nz-button (click)="loadInformation()">Reintentar</button>
@@ -18,12 +24,21 @@
     @for (data of invoicesTable.data; track data.id) {
       <tr>
         <td>{{ data.id }}</td>
-        <td>
-          <nz-tag [nzColor]="statusLabels[data.status]?.color">{{ statusLabels[data.status]?.label ?? data.status }}</nz-tag>
-        </td>
+        <td>{{ data.status }}</td>
         <td>{{ data.totalAmount | number: '1.0-2' : 'es' }}</td>
         <td>{{ data.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
       </tr>
     }
   </tbody>
 </nz-table>
+
+<nz-modal
+  [nzVisible]="invoiceFormVisible()"
+  nzTitle="Nueva factura"
+  [nzFooter]="null"
+  (nzOnCancel)="closeInvoiceForm()"
+>
+  <ng-container *nzModalContent>
+    <app-invoice-form [customerId]="customerId" (saved)="onInvoiceSaved()" (cancelled)="closeInvoiceForm()" />
+  </ng-container>
+</nz-modal>

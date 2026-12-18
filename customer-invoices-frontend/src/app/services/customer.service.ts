@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { setDataCustomer } from '../adapters/customer.adapter';
+import { ICustomerRequest, setDataCustomer } from '../adapters/customer.adapter';
 import { Customer } from '../models/customer.model';
 import { ApiCustomers } from '../apis/api.customers';
 
@@ -17,4 +17,12 @@ export class CustomerService {
     getCustomer(id: string): Observable<Customer> {
         return this.apiCustomer.get(id).pipe(map((data) => setDataCustomer(data)));
     }
-}
+
+    createCustomer(payload: ICustomerRequest): Observable<Customer> {
+        return this.apiCustomer.post(payload).pipe(map((data) => setDataCustomer(data)));
+    }
+
+    updateCustomer(id: string, payload: ICustomerRequest): Observable<Customer> {
+        return this.apiCustomer.put(id, payload).pipe(map((data) => setDataCustomer(data)));
+    }
+}

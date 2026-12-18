@@ -7,6 +7,11 @@ export interface ICustomer {
     createdAt: string;
 }
 
+export interface ICustomerRequest {
+    name: string;
+    email: string;
+}
+
 export const setDataCustomer = (data: ICustomer): Customer => ({
     id: data.id,
     name: data.name,

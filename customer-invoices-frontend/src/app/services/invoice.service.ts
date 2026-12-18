@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { setDataInvoice } from '../adapters/invoice.adapter';
+import { IInvoiceRequest, setDataInvoice } from '../adapters/invoice.adapter';
 import { Invoice } from '../models/invoice.model';
 import { ApiInvoices } from '../apis/api.invoices';
 
@@ -18,7 +18,11 @@ export class InvoiceService {
         return this.apiInvoice.getListByCustomer(customer).pipe(map((data) => data.map(setDataInvoice)));
     }
 
+    createInvoice(payload: IInvoiceRequest): Observable<Invoice> {
+        return this.apiInvoice.post(payload).pipe(map((data) => setDataInvoice(data)));
+    }
+
     processByCustomer(customer: string): Observable<void> {
         return this.apiInvoice.processByCustomer(customer);
     }
-}
+}

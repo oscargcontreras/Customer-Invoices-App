@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api } from './api.base';
-import { IInvoice } from '../adapters/invoice.adapter';
+import { IInvoice, IInvoiceRequest } from '../adapters/invoice.adapter';
 import { IPageResult, setPageAdapter } from '../adapters/page.adapter';
 
 @Injectable({
@@ -21,9 +21,9 @@ export class ApiInvoices extends Api {
         const header = this.createOptions();
         return this.http.get<IInvoice>(`${this.urlBase}/invoices/${id}`, header);
     }
-    post(payload: IInvoice): Observable<string> {
+    post(payload: IInvoiceRequest): Observable<IInvoice> {
         const header = this.createOptions();
-        return this.http.post<string>(`${this.urlBase}/invoices`, payload, header);
+        return this.http.post<IInvoice>(`${this.urlBase}/invoices`, payload, header);
     }
     processByCustomer(customer: string): Observable<void> {
         const header = this.createOptions();

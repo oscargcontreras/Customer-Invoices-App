@@ -1,0 +1,43 @@
+<form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
+  <nz-form-item>
+    <nz-form-label nzRequired nzFor="totalAmount">Total</nz-form-label>
+    <nz-form-control [nzErrorTip]="totalError">
+      <nz-input-number
+        id="totalAmount"
+        class="w-full!"
+        formControlName="totalAmount"
+        [nzMin]="0"
+        [nzMax]="2147483647"
+        [nzPrecision]="0"
+        nzPlaceHolder="0"
+      />
+      <ng-template #totalError let-control>
+        @if (control.errors?.['required']) {
+          El total es obligatorio.
+        }
+        @if (control.errors?.['min']) {
+          El total no puede ser negativo.
+        }
+        @if (control.errors?.['max']) {
+          El total es demasiado alto.
+        }
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label nzRequired nzFor="status">Estado</nz-form-label>
+    <nz-form-control nzErrorTip="El estado es obligatorio.">
+      <nz-select id="status" formControlName="status">
+        <nz-option nzValue="primerrecordatorio" nzLabel="primerrecordatorio" />
+        <nz-option nzValue="segundorecordatorio" nzLabel="segundorecordatorio" />
+        <nz-option nzValue="desactivado" nzLabel="desactivado" />
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <div class="flex justify-end gap-2">
+    <button nz-button type="button" (click)="cancelled.emit()">Cancelar</button>
+    <button nz-button nzType="primary" type="submit" [nzLoading]="saving()">Crear</button>
+  </div>
+</form>

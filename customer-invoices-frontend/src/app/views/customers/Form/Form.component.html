@@ -1,0 +1,41 @@
+<form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
+  <nz-form-item>
+    <nz-form-label nzRequired nzFor="name">Nombre</nz-form-label>
+    <nz-form-control [nzErrorTip]="nameError">
+      <input nz-input id="name" formControlName="name" placeholder="Nombre del cliente" />
+      <ng-template #nameError let-control>
+        @if (control.errors?.['required']) {
+          El nombre es obligatorio.
+        }
+        @if (control.errors?.['maxlength']) {
+          El nombre no puede superar los 200 caracteres.
+        }
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label nzRequired nzFor="email">Email</nz-form-label>
+    <nz-form-control [nzErrorTip]="emailError">
+      <input nz-input id="email" type="email" formControlName="email" placeholder="cliente@correo.com" />
+      <ng-template #emailError let-control>
+        @if (control.errors?.['required']) {
+          El email es obligatorio.
+        }
+        @if (control.errors?.['email']) {
+          Ingresa un email válido.
+        }
+        @if (control.errors?.['maxlength']) {
+          El email no puede superar los 254 caracteres.
+        }
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <div class="flex justify-end gap-2">
+    <button nz-button type="button" (click)="cancelled.emit()">Cancelar</button>
+    <button nz-button nzType="primary" type="submit" [nzLoading]="saving()">
+      {{ isEdit ? 'Actualizar' : 'Crear' }}
+    </button>
+  </div>
+</form>

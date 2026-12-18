@@ -1,6 +1,12 @@
 <h1 class="text-center text-3xl md:text-5xl font-bold tracking-tight text-gray-900">
   Listado de clientes
 </h1>
+<div class="flex justify-end m-4">
+  <button nz-button nzType="primary" (click)="openCustomerForm()">
+    <nz-icon nzType="plus" />
+    Nuevo cliente
+  </button>
+</div>
 @if (errorMessage()) {
   <nz-alert nzType="error" [nzMessage]="errorMessage()" nzShowIcon />
   <button nz-button (click)="loadCustomers()">Reintentar</button>
@@ -21,10 +27,23 @@
           <td>{{ data.email }}</td>
           <td>{{ data.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
           <td>
+            <div class="flex gap-4 cursor-pointer">
               <nz-icon nz-popconfirm nzPopconfirmTitle="Seguro que desea procesar el cliente?" (nzOnConfirm)="processCustomer(data.id)" nzType="send" nzTheme="outline" />
               <nz-icon nzType="search" nzTheme="outline" (click)="searchCustomer(data.id)" />
-            </td>
+              <nz-icon nzType="edit" nzTheme="outline" (click)="openCustomerForm(data)" />
+            </div>
+          </td>
           </tr>
         }
       </tbody>
 </nz-table>
+<nz-modal
+  [nzVisible]="customerFormVisible()"
+  [nzTitle]="selectedCustomer() ? 'Editar cliente' : 'Nuevo cliente'"
+  [nzFooter]="null"
+  (nzOnCancel)="closeCustomerForm()"
+>
+  <ng-container *nzModalContent>
+    <app-customer-form [customer]="selectedCustomer()" (saved)="onCustomerSaved()" (cancelled)="closeCustomerForm()" />
+  </ng-container>
+</nz-modal>

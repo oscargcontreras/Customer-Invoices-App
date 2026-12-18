@@ -11,11 +11,13 @@ import { CustomerService } from '../../../services/customer.service';
 import { InvoiceService } from '../../../services/invoice.service';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzModalModule } from 'ng-zorro-antd/modal';
+import { CustomerForm } from '../Form/Form.component';
 import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-list-customers',
-  imports: [NzTableModule, NzButtonModule, NzAlertModule, DatePipe, NzPopconfirmModule, NzIconModule],
+  imports: [NzTableModule, NzButtonModule, NzAlertModule, DatePipe, NzPopconfirmModule, NzIconModule, NzModalModule, CustomerForm],
   templateUrl: './List.component.html',
 })
 export class ListCustomers implements OnInit {
@@ -29,6 +31,8 @@ export class ListCustomers implements OnInit {
   readonly loading = signal(false);
   readonly listOfData = signal<Customer[]>([]);
   readonly listOfCurrentPageData = signal<Customer[]>([]);
+  readonly customerFormVisible = signal(false);
+  readonly selectedCustomer = signal<Customer | null>(null);
 
   onCurrentPageDataChange(listOfCurrentPageData: Customer[]): void {
     this.listOfCurrentPageData.set(listOfCurrentPageData);
@@ -47,6 +51,20 @@ export class ListCustomers implements OnInit {
         error: (err: HttpErrorResponse) =>
           this.message.error(err.error?.detail ?? 'No se pudo iniciar el procesamiento de las facturas.')
       });
+  }
+
+  openCustomerForm(customer: Customer | null = null): void {
+    this.selectedCustomer.set(customer);
+    this.customerFormVisible.set(true);
+  }
+
+  closeCustomerForm(): void {
+    this.customerFormVisible.set(false);
+  }
+
+  onCustomerSaved(): void {
+    this.closeCustomerForm();
+    this.loadCustomers();
   }
 
   searchCustomer(customerId: string): void {
@@ -72,4 +90,4 @@ export class ListCustomers implements OnInit {
       });
   }
 
-}
+}
