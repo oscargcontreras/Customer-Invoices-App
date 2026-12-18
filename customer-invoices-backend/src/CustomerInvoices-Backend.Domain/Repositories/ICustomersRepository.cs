@@ -7,5 +7,6 @@ namespace CustomerInvoices_Backend.Domain.Repositories
         Task<Customer?> GetByIdAsync(Guid id, CancellationToken ct = default);
         Task<List<Customer>> GetAll(CancellationToken ct = default);
         Task AddAsync(Customer customer, CancellationToken ct = default);
+        Task<Customer?> UpdateAsync(Customer customer, CancellationToken ct = default);
     }
 }

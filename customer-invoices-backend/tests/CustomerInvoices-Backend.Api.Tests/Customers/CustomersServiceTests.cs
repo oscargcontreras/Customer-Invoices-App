@@ -83,5 +83,32 @@ namespace CustomerInvoices_Backend.Api.Tests.Customers
             await _customersRepository.Received(1).AddAsync(Arg.Any<Customer>(), Arg.Any<CancellationToken>());
             await _customersRepository.Received(1).AddAsync(result, Arg.Any<CancellationToken>());
         }
+
+        [Fact]
+        public async Task UpdateAsync_ClienteExiste_ActualizaYGuardaLosDatos()
+        {
+            var customer = Customer.Crear("Ana Torres", "ana@example.com");
+            _customersRepository.GetByIdAsync(customer.Id, Arg.Any<CancellationToken>()).Returns(customer);
+            _customersRepository.UpdateAsync(customer, Arg.Any<CancellationToken>()).Returns(customer);
+
+            var result = await _service.UpdateAsync(customer.Id, "Ana María Torres", "ana.maria@example.com");
+
+            Assert.Same(customer, result);
+            Assert.Equal("Ana María Torres", customer.Name);
+            Assert.Equal("ana.maria@example.com", customer.Email);
+            Assert.True(customer.UpdatedAt >= customer.CreatedAt);
+            await _customersRepository.Received(1).UpdateAsync(customer, Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ClienteNoExiste_DevuelveNullYNoGuarda()
+        {
+            _customersRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Customer?)null);
+
+            var result = await _service.UpdateAsync(Guid.NewGuid(), "Ana Torres", "ana@example.com");
+
+            Assert.Null(result);
+            await _customersRepository.DidNotReceive().UpdateAsync(Arg.Any<Customer>(), Arg.Any<CancellationToken>());
+        }
     }
 }

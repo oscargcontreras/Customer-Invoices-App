@@ -30,5 +30,13 @@ namespace CustomerInvoices_Backend.Api.Controllers
 
             return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customer);
         }
+
+        [HttpPut("{id:guid}")]
+        public async Task<ActionResult<Customer>> Update(Guid id, UpdateCustomerRequest request, CancellationToken ct)
+        {
+            var customer = await customersService.UpdateAsync(id, request.Name, request.Email, ct);
+
+            return customer is null ? NotFound() : Ok(customer);
+        }
     }
 }

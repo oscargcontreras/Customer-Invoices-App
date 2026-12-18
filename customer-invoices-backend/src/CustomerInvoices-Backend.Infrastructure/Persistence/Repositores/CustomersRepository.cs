@@ -29,5 +29,16 @@ namespace CustomerInvoices_Backend.Infrastructure.Persistence.Repositores
                 .Find(i => i.Id == id)
                 .FirstOrDefaultAsync(ct);
         }
+
+        public async Task<Customer?> UpdateAsync(Customer customer, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(customer);
+
+            return await _customers.FindOneAndReplaceAsync<Customer>(
+                c => c.Id == customer.Id,
+                customer,
+                new FindOneAndReplaceOptions<Customer> { ReturnDocument = ReturnDocument.After },
+                ct);
+        }
     }
 }

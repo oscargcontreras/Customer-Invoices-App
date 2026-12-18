@@ -16,5 +16,12 @@
 
             return new Customer { Id = Guid.NewGuid(), Name = name, Email = email, CreatedAt = createdAt, UpdatedAt = createdAt };
         }
+
+        public void Update(string name, string email)
+        {
+            Name = name;
+            Email = email;
+            UpdatedAt = DateTime.UtcNow;
+        }
     }
 }

@@ -24,5 +24,19 @@ namespace CustomerInvoices_Backend.Application.Customers.Services
 
             return customer;
         }
+
+        public async Task<Customer?> UpdateAsync(Guid id, string name, string email, CancellationToken ct = default)
+        {
+            var customer = await customersRepository.GetByIdAsync(id, ct);
+
+            if (customer is null)
+            {
+                return null;
+            }
+
+            customer.Update(name, email);
+
+            return await customersRepository.UpdateAsync(customer, ct);
+        }
     }
 }
