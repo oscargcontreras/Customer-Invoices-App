@@ -2,6 +2,8 @@
 
 Aplicación para consultar clientes y sus facturas, y enviar recordatorios de pago por correo. Al procesar un cliente, sus facturas pendientes se recorren en segundo plano: se envía un correo por cada una y la factura avanza al siguiente estado.
 
+La arquitectura y las decisiones técnicas están explicadas en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+
 | Parte | Tecnología |
 |---|---|
 | Backend | .NET 10, Quartz, MailKit |
@@ -42,6 +44,14 @@ $env:SeedDatabase = "true"
 dotnet run --project src/CustomerInvoices-Backend.Api
 ```
 
+También puedes activarlo en `src/CustomerInvoices-Backend.Api/appsettings.json`, cambiando el valor a `true`:
+
+```json
+"SeedDatabase": true
+```
+
+Con esta opción, el seeder se ejecuta en cada inicio hasta que vuelvas a ponerlo en `false`.
+
 Crea 3 clientes con 9 facturas cada uno. Si ya existen, no los duplica.
 
 ### 3. Frontend
@@ -77,11 +87,11 @@ URL base: `http://localhost:5186/api`
 |---|---|---|---|
 | GET | `/customers` | Lista los clientes | 200 |
 | GET | `/customers/{id}` | Consulta un cliente | 200, 404 |
-| POST | `/customers` | Crea un cliente | 201, 400 |
-| PUT | `/customers/{id}` | Actualiza el nombre y el email de un cliente | 200, 400, 404 |
+| POST | `/customers` | Crea un cliente | 201, 400, 409 |
+| PUT | `/customers/{id}` | Actualiza el nombre y el email de un cliente | 200, 400, 404, 409 |
 | GET | `/invoices` | Lista las facturas, con filtros opcionales | 200, 400 |
 | GET | `/invoices/{id}` | Consulta una factura | 200, 404 |
-| POST | `/invoices` | Crea una factura | 201, 400 |
+| POST | `/invoices` | Crea una factura | 201, 400, 404 |
 | POST | `/invoices/customers/{customerId}/process` | Inicia el procesamiento de las facturas de un cliente | 202, 404, 409 |
 
 En desarrollo, la especificación OpenAPI está en <http://localhost:5186/openapi/v1.json>.
@@ -103,7 +113,13 @@ GET /api/invoices?customerId={customerId}&statuses=primerrecordatorio&statuses=s
 }
 ```
 
+### Crear y actualizar clientes
+
+El email debe ser único, sin distinguir mayúsculas de minúsculas. Si ya lo usa otro cliente, la API responde `409`.
+
 ### Crear una factura
+
+El cliente debe existir; si no, la API responde `404`. El estado debe ser `primerrecordatorio`, `segundorecordatorio` o `desactivado`; si no, responde `400`.
 
 ```json
 {
